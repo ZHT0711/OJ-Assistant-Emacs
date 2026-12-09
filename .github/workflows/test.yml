@@ -8,12 +8,20 @@ on:
 permissions:
   contents: read
 
+# Superseded tests on the same branch/PR need not occupy another runner.
+# Keep manual runs independent, even if they target the same ref as a push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
